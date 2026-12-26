@@ -57,6 +57,25 @@
         redis-pane = final.callPackage package { };
       };
 
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShell {
+          packages = [
+            # Rust version based on rust-toolchain.toml
+            pkgs.rustup
+
+            # site/ Node major version based on .nvmrc, pnpm version based on package.json
+            pkgs."nodejs_${lib.versions.major (lib.removePrefix "v" (lib.fileContents ./site/.nvmrc))}"
+            pkgs.corepack
+
+            # scripts/
+            pkgs.python3
+
+            # tests/
+            pkgs.cacert
+          ];
+        };
+      });
+
       formatter = forAllSystems (pkgs: pkgs.nixfmt);
     };
 }
